@@ -34,7 +34,7 @@ export function parseBirthDateTime(birthDate: string, birthTime: string, timezon
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || hour > 23 || minute > 59) {
     throw new Error('出生日期或時間不存在，請重新確認。');
   }
-  if (year < 1900 || year > 2100) throw new Error('第一版支援 1900 至 2100 年的日期。');
+  if (year < 1900 || year > 2100) throw new Error('目前支援 1900 至 2100 年的日期。');
   return { year, month, day, hour, minute };
 }
 
