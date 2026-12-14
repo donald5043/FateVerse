@@ -86,16 +86,20 @@ npm run preview
 | 目標 | 指令 | base | 網址 |
 | --- | --- | --- | --- |
 | Cloudflare Workers | `npm run build` | `/` | `https://fateverse.donald5043.workers.dev/` |
-| GitHub Pages | `npm run build:pages` | `/FateVerse/` | `https://donald5043.github.io/FateVerse/` |
+| GitHub Pages（只剩轉址） | `npm run build:pages` | `/FateVerse/` | `https://donald5043.github.io/FateVerse/` |
 
 base 由 `FATEVERSE_BASE` 環境變數決定，預設 `/`。`index.html` 用的是 `%BASE_URL%`，兩邊共用同一份。
 
 兩個指令最後都會跑 `scripts/verify-build.mjs`，確認 `dist/index.html` 的 JavaScript 與 CSS 前綴確實對得上該次建置的 base。base 設錯不會讓建置失敗，只會在瀏覽器上 404 成一片白畫面，所以在 CI 就擋下來。
 
-自動部署走兩條各自獨立的線，push 到 `main` 兩邊都會更新：
+正式站只有 Cloudflare Workers。GitHub Pages 不再放網站本體，只放 `pages-redirect/` 的轉址頁：
 
-- **GitHub Pages**：`.github/workflows/deploy-pages.yml`，跑 `npm run build:pages`
 - **Cloudflare Workers**：Cloudflare 後台的 Git 連動，由 Cloudflare 自己拉程式碼建置，建置指令需設為 `npm run build`（根路徑那份）
+- **GitHub Pages**：`.github/workflows/deploy-pages.yml` 只發布轉址頁。同一份 `index.html` 也當 `404.html`，舊網址帶著路徑、查詢字串和 `#/...` 跳到 Cloudflare 對應頁面；`sw.js` 會清掉舊站的快取、註銷舊的 service worker，裝過 PWA 的人下次打開也會被帶過去。
+  使用者存在舊網址 IndexedDB 的資料（`fateverse:` 開頭）會打包放在新網址的 `#ghp-import=` 後面帶過去，由 `src/utils/github-pages-import.ts` 在開站前合併進來（這邊已有的優先，只搬一次），再換回原本的 `#/路由`。舊網址的資料不刪。
+- **檢查**：`.github/workflows/ci.yml` 在 `main` 和 PR 跑 lint、測試和建置。
+
+`npm run build:pages` 留著備用，目前沒有 workflow 使用。
 
 Cloudflare 這邊不經過 GitHub Actions，所以 repo 不需要任何 Cloudflare 憑證。
 

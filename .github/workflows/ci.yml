@@ -1,0 +1,27 @@
+name: CI
+
+# 原本 lint 和測試跟著 GitHub Pages 部署一起跑。Pages 改成只放轉址頁之後，
+# 檢查獨立出來，main 有新 commit（也就是 Cloudflare 要部署的版本）時照樣會跑。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build

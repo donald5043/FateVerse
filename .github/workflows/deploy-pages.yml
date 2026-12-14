@@ -1,7 +1,8 @@
-name: Deploy FateVerse to GitHub Pages
+name: Deploy FateVerse redirect to GitHub Pages
 
-# GitHub Pages 掛在 /FateVerse/ 子路徑，所以用 build:pages（base=/FateVerse/）。
-# Cloudflare Workers 那份是根目錄的 npm run build，兩邊各建各的，互不影響。
+# 正式站已全面改到 Cloudflare Workers（https://fateverse.donald5043.workers.dev/）。
+# GitHub Pages（/FateVerse/）只剩轉址頁，內容在 pages-redirect/。
+# Cloudflare Workers 那份照舊是根目錄的 npm run build，這個 workflow 不影響它。
 
 on:
   push:
@@ -22,20 +23,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run build:pages
+      # 只發布轉址頁，不再建置網站本體：GitHub Pages 上的舊網址一律帶到 Cloudflare。
+      # 同一份轉址頁當 index.html 和 404.html，任何舊路徑都會被接住；sw.js 讓裝過 PWA 的人也被帶走。
+      - name: Assemble redirect site
+        run: |
+          mkdir -p _site
+          cp pages-redirect/index.html _site/index.html
+          cp pages-redirect/index.html _site/404.html
+          cp pages-redirect/sw.js _site/sw.js
+          touch _site/.nojekyll
       - uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
   deploy:
     environment:
       name: github-pages
