@@ -111,4 +111,8 @@ for (const notice of ['NOTICE.md', 'SOURCE-LICENSE.txt']) {
     throw new Error(`Build check failed: Ziwei attribution/license notice missing from offline cache: ${notice}.`);
   }
 }
+// The share preview image is only fetched by social sites; caching it offline costs every phone 1.6 MB.
+if (/["']og[^"'/]*\.png["']/.test(worker)) {
+  throw new Error('Build check failed: share preview image is in the offline cache.');
+}
 console.log('Ziwei build check passed: 77 years, 674,976 charts, offline cache verified.');

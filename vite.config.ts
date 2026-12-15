@@ -21,13 +21,15 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: false,
-      includeAssets: ['favicon.svg', 'og.png', 'manifest.webmanifest'],
+      includeAssets: ['favicon.svg', 'manifest.webmanifest'],
       workbox: {
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         // Include compact year tables, with content revisions, for offline lookup.
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest,gz,txt,md}'],
+        // 分享預覽圖只給社群平台抓，app 本身不顯示；放進預快取會讓每支手機多下載 1.6 MB。
+        globIgnores: ['**/og.png', '**/og-*.png'],
         // 應用主程式包含完整命理計算資料，仍屬單一 chunk，放寬上限讓它進入預快取。
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
