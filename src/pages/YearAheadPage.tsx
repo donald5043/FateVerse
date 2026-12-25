@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarHeart, Compass, Hourglass, Layers, Share2, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BackToReportLink from '../components/common/BackToReportLink';
 import Disclaimer from '../components/common/Disclaimer';
@@ -34,6 +34,9 @@ export default function YearAheadPage() {
   const [includeZodiac, setIncludeZodiac] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareError, setShareError] = useState('');
+  // 產生過的圖留一張預覽在頁面上：桌機走的是下載，沒有預覽就不知道存了什麼。
+  const [previewUrl, setPreviewUrl] = useState('');
+  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   const pickedKind = taiSuiForAnimal(picked, FEATURED_YEAR);
   const nextYear = facts.nextLunarNewYear.split('-').map(Number);
@@ -54,6 +57,7 @@ export default function YearAheadPage() {
         question: reading.question,
         zodiac: includeZodiac ? { animal: reading.animal, taiSui: TAI_SUI_LABELS[reading.taiSui] } : undefined,
       });
+      setPreviewUrl(URL.createObjectURL(blob));
       await shareOrDownload(blob, `fateverse-${facts.year}-${Date.now()}.png`, `我的 ${facts.year} ${facts.ganZhi}年｜萬象命書`);
     } catch (reason) {
       setShareError(reason instanceof Error ? reason.message : '產生分享圖失敗，請再試一次。');
@@ -74,16 +78,16 @@ export default function YearAheadPage() {
       </div>
 
       {/* 曆法事實：一月、二月初出生的人最常被「到底算哪一年」搞混。 */}
-      <div className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+      <div className="mx-auto mt-8 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: '立春', value: dayLabel(facts.liChun), note: '八字從這天換成丁未年' },
           { label: '春節', value: dayLabel(facts.lunarNewYear), note: '生肖從這天換成羊' },
           { label: '元宵', value: dayLabel(facts.lantern), note: '正月十五' },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-gold/[0.16] bg-white/[0.03] px-4 py-3 text-center">
+          <div key={item.label} className="rounded-2xl border border-gold/[0.16] bg-white/[0.03] px-2 py-3 text-center sm:px-4">
             <p className="text-xs text-mist">{item.label}</p>
-            <p className="mt-1 font-serif text-lg font-semibold text-cream">{item.value}</p>
-            <p className="mt-0.5 text-[11px] text-mist/80">{item.note}</p>
+            <p className="mt-1 font-serif text-[15px] font-semibold text-cream sm:text-lg">{item.value}</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-mist/80">{item.note}</p>
           </div>
         ))}
       </div>
@@ -111,8 +115,11 @@ export default function YearAheadPage() {
           <div className="mx-auto mt-6 grid max-w-3xl gap-6 lg:grid-cols-2">
             <article className="glass-card p-6">
               <h2 className="flex items-center gap-2.5 font-serif text-lg font-semibold text-cream"><Compass className="text-gold" size={19} />八字：流年碰到你的哪一柱</h2>
+              <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-sm leading-7 text-mist">
+                <span className="mr-2 rounded-full bg-gold/10 px-2 py-0.5 text-[11px] text-gold">年柱 · 屬{reading.animal} · {TAI_SUI_LABELS[reading.taiSui]}</span>{reading.taiSuiReading}
+              </p>
               {reading.hits.length ? (
-                <ul className="mt-4 space-y-3">
+                <ul className="mt-3 space-y-3">
                   {reading.hits.map((hit) => (
                     <li key={`${hit.kind}-${hit.pillars.join('')}`} className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 text-sm leading-7 text-mist">
                       <span className="mr-2 rounded-full bg-gold/10 px-2 py-0.5 text-[11px] text-gold">{hit.label}</span>{hit.reading}
@@ -120,7 +127,7 @@ export default function YearAheadPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 text-sm leading-7 text-mist">流年和你的月柱、日柱、時柱之間沒有刑沖合害。八字這邊的重點在上面那個關鍵字。</p>
+                <p className="mt-3 text-sm leading-7 text-mist">流年和你的月柱、日柱、時柱之間沒有刑沖合害。八字這邊的重點在上面那個關鍵字。</p>
               )}
               {reading.luck && <p className="mt-4 border-t border-white/[0.06] pt-4 text-sm leading-7 text-mist">{reading.luck.reading}</p>}
             </article>
@@ -159,6 +166,12 @@ export default function YearAheadPage() {
             <button className="btn-primary" type="button" disabled={sharing} onClick={() => void share()}><Share2 size={17} />{sharing ? '產生中…' : `分享我的 ${facts.year}`}</button>
             <Link className="btn-secondary" to="/capsule"><Hourglass size={17} />寫一顆一年後打開的時間膠囊</Link>
           </div>
+          {previewUrl && (
+            <figure className="mx-auto mt-5 max-w-[16rem]">
+              <img src={previewUrl} alt={`我的 ${facts.year} 分享圖預覽`} className="w-full rounded-2xl border border-gold/20" />
+              <figcaption className="mt-2 text-center text-[11px] text-mist/70">剛剛產生的圖。手機上可以長按存下來。</figcaption>
+            </figure>
+          )}
           <p className="mx-auto mt-3 max-w-md text-center text-xs leading-6 text-mist/80">
             把「{reading.question}」的答案寫進去，{nextYear[0]} 年 {nextYear[1]} 月 {nextYear[2]} 日春節前後打開，對照這一年過得怎樣。
           </p>
