@@ -26,6 +26,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const LabPage = lazy(() => import('./pages/LabPage'));
+const YearAheadPage = lazy(() => import('./pages/YearAheadPage'));
 
 export default function App() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="capsule" element={<TimeCapsulePage />} />
           <Route path="synastry" element={<SynastryPage />} />
           <Route path="timeline" element={<TimelinePage />} />
+          <Route path="year" element={<YearAheadPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="settings" element={<SettingsPage />} />

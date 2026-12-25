@@ -6,6 +6,7 @@ import DailyHoroscopeCard from '../components/common/DailyHoroscopeCard';
 import DailyTarotCard from '../components/common/DailyTarotCard';
 import Disclaimer from '../components/common/Disclaimer';
 import StarChartWheel from '../components/common/StarChartWheel';
+import { FEATURED_YEAR, isNewYearSeason, lunarYearFacts } from '../utils/lunar-year';
 import { useReveal } from '../hooks/useReveal';
 import { useFateStore } from '../store/useFateStore';
 import { preferredScrollBehavior } from '../utils/scroll';
@@ -27,6 +28,9 @@ const CHART_TABS = [
   { numeral: 'Ⅲ', title: '西洋星盤', text: '十大行星、宮位與相位', to: '/report?tab=western' },
   { numeral: 'Ⅳ', title: '生命靈數', text: '生日數字與人生課題', to: '/report?tab=numerology' },
 ] as const;
+
+/** 春節檔期的入口。只在年前到元宵之間出現，平常首頁維持三件事。 */
+const yearSeason = isNewYearSeason(new Date()) ? lunarYearFacts(FEATURED_YEAR) : undefined;
 
 const todayLabel = new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
 
@@ -83,6 +87,19 @@ export default function HomePage() {
             手機的第一屏應該留給「今天」，不是留給一張圖。 */}
         <div className="hidden lg:block"><StarChartWheel /></div>
       </section>
+
+      {yearSeason && (
+        <div className="page-container pb-2">
+          <Link to="/year" className="group flex items-center gap-4 rounded-2xl border border-vermilion/40 bg-gradient-to-r from-[#3a0d12] to-transparent px-5 py-4 transition hover:border-vermilion/70">
+            <span className="fv-seal size-11 shrink-0 text-xl">{yearSeason.animal}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-serif text-base font-bold text-cream">{yearSeason.year} {yearSeason.ganZhi}{yearSeason.animal}年，你的關鍵字是什麼？</span>
+              <span className="mt-0.5 block text-[13px] leading-6 text-mist">八字、紫微和生肖太歲一起看，可以存成圖分享。</span>
+            </span>
+            <ArrowRight className="shrink-0 text-mist/50 transition group-hover:text-gold" size={16} />
+          </Link>
+        </div>
+      )}
 
       {/* 一、今天 */}
       <section className="page-container scroll-mt-20 py-6" id="today">
@@ -183,7 +200,7 @@ export default function HomePage() {
 
       <section className="page-container py-4">
         <Link to="/lab" className="group inline-flex items-baseline gap-2 text-sm text-mist transition hover:text-cream">
-          <span>還有十個實驗性的玩法在實驗室</span>
+          <span>還有十一個實驗性的玩法在實驗室</span>
           <ArrowRight className="text-mist/40 transition group-hover:text-gold" size={14} />
         </Link>
       </section>

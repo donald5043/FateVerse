@@ -19,9 +19,14 @@ import Disclaimer from '../components/common/Disclaimer';
  * 「拿得走、貼得出去」的東西。它們的主要入口在情緒高點上（首頁翻完今日牌之後、
  * 報告讀完結論之後），這裡是備援——但既然來了，就該排在最前面並講清楚。
  */
-const SHAREABLE = new Set(['/tarot', '/imprint']);
+const SHAREABLE = new Set(['/year', '/tarot', '/imprint']);
 
 const EXPERIMENTS = [
+  {
+    to: '/year',
+    title: '2027 丁未羊年',
+    text: '八字流年、紫微流年和生肖太歲放在一起看，排出你這一年的關鍵字。',
+  },
   {
     to: '/tarot',
     title: '塔羅三張牌',
